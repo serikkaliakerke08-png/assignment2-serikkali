@@ -1,0 +1,353 @@
+{
+  "info": {
+    "name": "Assignment 2 | Movies | Akerke Serikkali",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "movieId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "API information",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Request ID\", () => pm.response.to.have.header(\"X-Request-Id\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List movies",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/movies",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Request ID\", () => pm.response.to.have.header(\"X-Request-Id\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filter by genre",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/movies?genre=Romance",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Request ID\", () => pm.response.to.have.header(\"X-Request-Id\"));",
+              "pm.test(\"Romance only\", () => pm.expect(pm.response.json().data.every(m => m.genre.toLowerCase() === \"romance\")).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create movie and save ID",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/movies",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"La La Land\",\n  \"genre\": \"Romance\",\n  \"year\": 2016,\n  \"rating\": 9.2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Request ID\", () => pm.response.to.have.header(\"X-Request-Id\"));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"movieId\", pm.response.json().data.id);",
+              "pm.test(\"Location\", () => pm.response.to.have.header(\"Location\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read created movie",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/movies/{{movieId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Request ID\", () => pm.response.to.have.header(\"X-Request-Id\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Replace movie",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/movies/{{movieId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"La La Land\",\n  \"genre\": \"Musical\",\n  \"year\": 2016,\n  \"rating\": 9.2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Request ID\", () => pm.response.to.have.header(\"X-Request-Id\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Change rating",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/movies/{{movieId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rating\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Request ID\", () => pm.response.to.have.header(\"X-Request-Id\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete created movie",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/movies/{{movieId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+              "pm.test(\"Request ID\", () => pm.response.to.have.header(\"X-Request-Id\"));",
+              "pm.test(\"Empty body\", () => pm.expect(pm.response.text()).to.equal(\"\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "400 Invalid JSON",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/movies",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Request ID\", () => pm.response.to.have.header(\"X-Request-Id\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "400 Validation errors",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/movies",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"\",\n  \"rating\": 12,\n  \"year\": 1800\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Request ID\", () => pm.response.to.have.header(\"X-Request-Id\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "404 Movie not found",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/movies/missing",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Request ID\", () => pm.response.to.have.header(\"X-Request-Id\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "405 Unsupported method",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/movies",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));",
+              "pm.test(\"Request ID\", () => pm.response.to.have.header(\"X-Request-Id\"));",
+              "pm.test(\"Allow\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.equal(\"GET, POST\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "404 Unknown route",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/unknown",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Request ID\", () => pm.response.to.have.header(\"X-Request-Id\"));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
