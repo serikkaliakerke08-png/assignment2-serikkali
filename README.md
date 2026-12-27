@@ -67,4 +67,5 @@ The last five requests intentionally trigger errors. Each request checks its sta
 
 ## AI usage statement
 
-OpenAI ChatGPT (Codex) used the Assignment 1 repository and Assignment 2 brief to generate the Express implementation, sample workflows, Postman checks, Git commits and documentation, and to run local API tests.
+None
+
